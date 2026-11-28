@@ -1072,6 +1072,109 @@
       ]
     };
 
+    // Telegram WebApp Integration & Real User Identification
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+      } catch(e){}
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const tgUser = tg?.initDataUnsafe?.user;
+
+    // Detect Real User Name & ID
+    let currentUserId = "guest_" + Math.floor(100000 + Math.random() * 900000);
+    let currentUserName = "Telegram Earner";
+    let currentUserPhoto = null;
+
+    if (tgUser && tgUser.id) {
+      currentUserId = String(tgUser.id);
+      const fn = (tgUser.first_name || '').trim();
+      const ln = (tgUser.last_name || '').trim();
+      currentUserName = (fn + (ln ? ' ' + ln : '')).trim() || (tgUser.username ? '@' + tgUser.username : "Telegram Earner");
+      currentUserPhoto = tgUser.photo_url || null;
+    } else if (urlParams.get('uid')) {
+      currentUserId = urlParams.get('uid');
+      if (urlParams.get('name')) {
+        currentUserName = decodeURIComponent(urlParams.get('name')).trim();
+      }
+    }
+
+    // Admin detection (Only shown if ?admin=1 or matches admin ID)
+    const isAdmin = urlParams.get('admin') === '1' || (CONFIG.adminTelegramId && String(currentUserId) === String(CONFIG.adminTelegramId));
+
+    // Fresh User State Per Account
+    let userState = {
+      userId: currentUserId,
+      name: currentUserName,
+      coins: 15000, // ₹15.00 Starter Welcome Bonus
+      adsToday: 0,
+      referrals: 0,
+      totalEarnedCoins: 15000,
+      lastDailyClaim: null,
+      joinedChannels: {},
+      completedTasks: {},
+      transactions: [
+        { title: "Welcome Starter Bonus", time: "Just now", amount: "+15,000 Coins (₹15)", positive: true, status: "Credited" }
+      ],
+      referredFriends: []
+    };
+
+    // Load persisted state ISOLATED per Telegram User ID
+    const storageKey = "adrewards_user_v3_" + currentUserId;
+    const saved = localStorage.getItem(storageKey);
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        Object.assign(userState, parsed);
+        // Ensure real Telegram name is always current
+        if (currentUserName !== "Telegram Earner") {
+          userState.name = currentUserName;
+        }
+      } catch(e){}
+    }
+
+    function saveState() {
+      localStorage.setItem("adrewards_user_v3_" + userState.userId, JSON.stringify(userState));
+    }
+
+    // Audio SFX
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playCoinSound() {
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(987.77, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1318.51, audioCtx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.3);
+      } catch(e){}
+    }
+
+    function playSuccessSound() {
+      try {
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.2, audioCtx.currentTime + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.08 + 0.25);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + idx * 0.08);
+          osc.stop(audioCtx.currentTime + idx * 0.08 + 0.25);
+        });
+      } catch(e){}
+    }
+
     function openExternalUrl(url) {
       if (!url) return;
       try {
