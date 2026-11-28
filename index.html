@@ -793,7 +793,7 @@
         </div>
       </div>
       <div style="display: flex; align-items: center; gap: 8px;">
-        <button onclick="openAdminStatsModal()" style="background: rgba(0, 242, 254, 0.12); border: 1px solid var(--border-accent); color: var(--accent-cyan); padding: 5px 11px; border-radius: 20px; font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 5px; cursor: pointer;">
+        <button id="btn-owner-stats" onclick="openAdminStatsModal()" style="display: none; background: rgba(0, 242, 254, 0.12); border: 1px solid var(--border-accent); color: var(--accent-cyan); padding: 5px 11px; border-radius: 20px; font-size: 11px; font-weight: 700; align-items: center; gap: 5px; cursor: pointer;">
           <i data-lucide="bar-chart-2" style="width: 13px; height: 13px;"></i>
           <span>Owner Stats</span>
         </button>
@@ -1072,87 +1072,6 @@
       ]
     };
 
-    let userState = {
-      userId: "user_" + Math.floor(100000 + Math.random() * 900000),
-      name: "Rahul Sharma",
-      coins: 45000, // ₹45 starter balance
-      adsToday: 5,
-      referrals: 2,
-      totalEarnedCoins: 45000,
-      lastDailyClaim: null,
-      joinedChannels: {},
-      completedTasks: {},
-      transactions: [
-        { title: "Welcome Starter Bonus", time: "Just now", amount: "+15,000 Coins (₹15)", positive: true, status: "Credited" },
-        { title: "Daily Check-in Day 1", time: "1 hour ago", amount: "+10,000 Coins (₹10)", positive: true, status: "Credited" },
-        { title: "Watched Video Ad", time: "2 hours ago", amount: "+3,000 Coins (₹3)", positive: true, status: "Credited" }
-      ],
-      referredFriends: [
-        { name: "Aman Verma", date: "Yesterday", status: "Active (Watched 2 ads)" },
-        { name: "Priya S.", date: "Today", status: "Active (Watched 1 ad)" }
-      ]
-    };
-
-    // Load persisted state
-    const saved = localStorage.getItem("tg_mega_reward_user");
-    if (saved) {
-      try { Object.assign(userState, JSON.parse(saved)); } catch(e){}
-    }
-
-    function saveState() {
-      localStorage.setItem("tg_mega_reward_user", JSON.stringify(userState));
-    }
-
-    // Audio SFX
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playCoinSound() {
-      try {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(987.77, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(1318.51, audioCtx.currentTime + 0.12);
-        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.3);
-      } catch(e){}
-    }
-
-    function playSuccessSound() {
-      try {
-        const notes = [523.25, 659.25, 783.99, 1046.50];
-        notes.forEach((freq, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.2, audioCtx.currentTime + idx * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.08 + 0.25);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(audioCtx.currentTime + idx * 0.08);
-          osc.stop(audioCtx.currentTime + idx * 0.08 + 0.25);
-        });
-      } catch(e){}
-    }
-
-    // Telegram WebApp
-    const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      if (tg.initDataUnsafe?.user) {
-        userState.name = tg.initDataUnsafe.user.first_name + (tg.initDataUnsafe.user.last_name ? ' ' + tg.initDataUnsafe.user.last_name : '');
-        userState.userId = tg.initDataUnsafe.user.id;
-        if (tg.initDataUnsafe.user.photo_url) {
-          document.getElementById("user-avatar").innerHTML = `<img src="${tg.initDataUnsafe.user.photo_url}" alt="User">`;
-        }
-      }
-    }
-
-    // Universal External URL Opener (Compatible with Telegram Mini App & Browser)
     function openExternalUrl(url) {
       if (!url) return;
       try {
@@ -1425,7 +1344,7 @@
 
       // Referral Friends List
       const refListEl = document.getElementById("ref-friends-list");
-      if (userState.referredFriends.length > 0) {
+      if (userState.referredFriends && userState.referredFriends.length > 0) {
         refListEl.innerHTML = userState.referredFriends.map(f => `
           <div class="history-item">
             <div class="history-left">
@@ -1438,7 +1357,16 @@
             </div>
           </div>
         `).join("");
+      } else {
+        refListEl.innerHTML = `
+          <div style="text-align: center; padding: 22px 14px; color: var(--text-muted); font-size: 12px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px dashed var(--border-subtle);">
+            <i data-lucide="users" style="width: 26px; height: 26px; opacity: 0.35; margin-bottom: 6px; display: inline-block;"></i>
+            <div style="font-weight: 600; color: #E5E7EB;">No Friends Invited Yet</div>
+            <div style="font-size: 11px; margin-top: 3px; color: var(--text-muted);">Share your viral invite link above to get 10 referrals & unlock UPI payout!</div>
+          </div>
+        `;
       }
+      updateAvatarUI();
 
       // Withdraw Checklist Validation (3 gates)
       const currentRupees = userState.coins * CONFIG.coinToRupeeRate;
