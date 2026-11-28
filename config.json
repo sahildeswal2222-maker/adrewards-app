@@ -1,0 +1,69 @@
+{
+  "appName": "AdRewards & MegaCash Mini App",
+  "botUsername": "AdRewardsPay_bot",
+  "botToken": "9253506712:AAG4pEg9pjWXF01ShbLNEPOCYvZkYSlMNzA",
+  "adminTelegramId": "ADMIN_CHAT_ID",
+  "adsgramBlockId": "YOUR_ADSGRAM_BLOCK_ID",
+  "monetagZoneId": "12371180",
+  "monetagSdkFunction": "show_12371180",
+  "monetagSmartLinkUrl": "https://otieupt.com/4/8621450",
+  "sponsorChannelsLockEnabled": false,
+  "rewardModel": {
+    "rewardPerAdRupees": 3,
+    "rewardPerAdCoins": 3000,
+    "coinsToRupeesRate": 0.001,
+    "referralBonusRupees": 20,
+    "referralBonusCoins": 20000,
+    "dailyBonusRupees": 10,
+    "minWithdrawalRupees": 2000,
+    "requiredReferrals": 10,
+    "adCooldownSeconds": 15
+  },
+  "cpaOffers": [
+    {
+      "id": "cpa_angel",
+      "title": "Angel One - Free Demat Account",
+      "payoutUserRupees": 100,
+      "payoutUserCoins": 100000,
+      "adminProfitEstimated": 350,
+      "tag": "HOT OFFER",
+      "category": "Finance",
+      "description": "Open a 100% free demat account with mobile & Aadhaar KYC.",
+      "url": "https://angelone.in"
+    },
+    {
+      "id": "cpa_kukufm",
+      "title": "Kuku FM - Install & Listen Free",
+      "payoutUserRupees": 25,
+      "payoutUserCoins": 25000,
+      "adminProfitEstimated": 60,
+      "tag": "FAST & EASY",
+      "category": "App Install",
+      "description": "Install Kuku FM and listen to any free audio show for 1 min.",
+      "url": "https://kukufm.com"
+    },
+    {
+      "id": "cpa_zupee",
+      "title": "Zupee - Play 1 Free Ludo Game",
+      "payoutUserRupees": 35,
+      "payoutUserCoins": 35000,
+      "adminProfitEstimated": 75,
+      "tag": "INSTANT COINS",
+      "category": "Gaming",
+      "description": "Download APK, register mobile number, and play 1 practice match.",
+      "url": "https://zupee.com"
+    },
+    {
+      "id": "cpa_smartlink",
+      "title": "Monetag High-CPM Sponsor Survey",
+      "payoutUserRupees": 10,
+      "payoutUserCoins": 10000,
+      "adminProfitEstimated": 25,
+      "tag": "UNLIMITED",
+      "category": "Quick Task",
+      "description": "Click sponsor smartlink, view the sponsor website for 30s.",
+      "url": "https://otieupt.com/4/8621450"
+    }
+  ],
+  "webAppUrl": "https://b78968b0fdcebd.app.lhr.life"
+}

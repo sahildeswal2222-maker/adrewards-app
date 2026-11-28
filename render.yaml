@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: adrewards-telegram-app
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: BOT_TOKEN
+        value: 9253506712:AAG4pEg9pjWXF01ShbLNEPOCYvZkYSlMNzA
+      - key: PORT
+        value: 3000

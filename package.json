@@ -1,0 +1,12 @@
+{
+  "name": "telegram-ad-reward-app",
+  "version": "1.0.0",
+  "description": "Legitimate Rewarded Ads & Referral Telegram Mini App with UPI Payouts",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["telegram-mini-app", "adsgram", "reward-app", "upi-payout"],
+  "author": "Antigravity",
+  "license": "MIT"
+}
