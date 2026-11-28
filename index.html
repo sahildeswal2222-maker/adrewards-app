@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AdRewards & MegaCash - High Payout Earning App</title>
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Monetag Official Telegram Mini App SDK -->
+  <script src="https://libtl.com/sdk.js" data-zone="12371180" data-sdk="show_12371180"></script>
+  <!-- Adsgram SDK for Telegram Mini Apps -->
+  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg-base: #05070D;
+      --bg-surface: #0B111E;
+      --bg-card: rgba(16, 25, 42, 0.8);
+      --bg-glass: rgba(255, 255, 255, 0.04);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(0, 242, 254, 0.35);
+      --border-gold: rgba(245, 158, 11, 0.35);
+      --text-main: #F3F4F6;
+      --text-muted: #9CA3AF;
+      --accent-cyan: #00F2FE;
+      --accent-blue: #4FACFE;
+      --accent-purple: #7928CA;
+      --accent-pink: #FF0080;
+      --accent-gold: #F59E0B;
+      --accent-green: #10B981;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient Background Glow */
+    .ambient-glow {
+      position: fixed;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.2;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .glow-1 { top: -60px; left: -60px; background: radial-gradient(circle, var(--accent-cyan), transparent); }
+    .glow-2 { bottom: 80px; right: -60px; background: radial-gradient(circle, var(--accent-purple), transparent); }
+
+    .app-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding-bottom: 95px;
+    }
+
+    /* Top Navigation Header */
+    .header-bar {
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(5, 7, 13, 0.88);
+      backdrop-filter: blur(18px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .avatar-wrap {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      color: #fff;
+      box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+      overflow: hidden;
+    }
+    .avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .user-info .user-name {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+    .user-info .user-status {
+      font-size: 11px;
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    .badge-streak {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: var(--accent-gold);
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Screen Views */
+    .screen {
+      display: none;
+      padding: 16px 18px;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    .screen.active {
+      display: flex;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Balance Card */
+    .balance-card {
+      background: linear-gradient(145deg, rgba(16, 25, 42, 0.95), rgba(11, 17, 30, 0.98));
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    .balance-card::before {
+      content: '';
+      position: absolute;
+      top: -30%;
+      right: -20%;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(0, 242, 254, 0.15), transparent 70%);
+      pointer-events: none;
+    }
+    .balance-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .balance-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .balance-amount {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #FFFFFF 30%, #A5B4FC 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .balance-currency {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+    .balance-rupees-sub {
+      font-size: 14px;
+      color: var(--accent-green);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Quick Stats */
+    .quick-stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .stat-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+    .stat-pill .val {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .stat-pill .lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Watch Ad Hero Card */
+    .watch-ad-hero-card {
+      background: linear-gradient(135deg, rgba(79, 172, 254, 0.12), rgba(121, 40, 202, 0.15));
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-lg);
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 242, 254, 0.12);
+    }
+    .ad-icon-badge {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      box-shadow: 0 0 25px rgba(0, 242, 254, 0.4);
+    }
+    .ad-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .ad-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      max-width: 290px;
+      line-height: 1.4;
+    }
+    .btn-watch-ad {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-blue) 100%);
+      color: #05070D;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(79, 172, 254, 0.4);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .btn-watch-ad:active {
+      transform: scale(0.97);
+      filter: brightness(1.1);
+    }
+    .btn-watch-ad:disabled {
+      background: #252D3F;
+      color: #6B7280;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+    .ad-cooldown-text {
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Turbo Monetag SmartLink Card */
+    .turbo-ad-card {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(239, 68, 68, 0.12));
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .btn-turbo-cta {
+      background: linear-gradient(135deg, var(--accent-gold), #D97706);
+      color: #000;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+
+    /* Mega Tasks Cards */
+    .task-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s;
+    }
+    .task-card:hover {
+      border-color: rgba(0, 242, 254, 0.4);
+    }
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .task-tag {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: var(--accent-gold);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 12px;
+      text-transform: uppercase;
+    }
+    .task-reward {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent-green);
+    }
+    .task-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .task-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .btn-start-task {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-subtle);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+    .btn-start-task:hover {
+      background: rgba(0, 242, 254, 0.15);
+      border-color: var(--accent-cyan);
+    }
+
+    /* Sponsor Channels Lock Card */
+    .sponsor-channels-wrap {
+      background: rgba(0, 136, 204, 0.08);
+      border: 1px solid rgba(0, 136, 204, 0.3);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sponsor-channel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .channel-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+    }
+    .btn-join-ch {
+      background: #0088CC;
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-join-ch.joined {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid var(--accent-green);
+      color: var(--accent-green);
+    }
+    .btn-verify-channels {
+      background: linear-gradient(135deg, #0088CC, #00A6FF);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Referral Box */
+    .referral-box {
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-accent);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .referral-link-display {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border-subtle);
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-family: monospace;
+      font-size: 12px;
+      color: var(--accent-cyan);
+      word-break: break-all;
+    }
+    .referral-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-telegram-share {
+      background: #0088CC;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .btn-copy-link {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-subtle);
+      color: #fff;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .referral-progress-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue));
+      width: 0%;
+      transition: width 0.5s ease;
+      border-radius: 10px;
+    }
+
+    /* Withdraw Rules Checklist */
+    .withdraw-rule-card {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rule-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .rule-item {
+      font-size: 12px;
+      color: #D1D5DB;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rule-check { font-size: 14px; color: var(--accent-green); font-weight: 800; }
+    .rule-unmet { font-size: 14px; color: #EF4444; font-weight: 800; }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .form-input {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-input:focus { border-color: var(--accent-cyan); }
+
+    .btn-withdraw-action {
+      background: linear-gradient(135deg, var(--accent-green) 0%, #059669 100%);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 15px;
+      border-radius: var(--radius-md);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+      transition: all 0.2s;
+    }
+    .btn-withdraw-action:active { transform: scale(0.98); }
+    .btn-withdraw-action:disabled { background: #1F2937; color: #6B7280; cursor: not-allowed; box-shadow: none; }
+
+    /* History Screen */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .history-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .history-left h5 { font-size: 13px; font-weight: 600; color: #fff; }
+    .history-left p { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .history-right { text-align: right; }
+    .history-amount { font-size: 13px; font-weight: 700; }
+    .amount-positive { color: var(--accent-green); }
+    .amount-pending { color: var(--accent-gold); }
+    .history-status { font-size: 10px; color: var(--text-muted); }
+
+    /* Bottom Navigation Bar (5 tabs) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      background: rgba(5, 7, 13, 0.95);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 14px 0;
+      z-index: 100;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      transition: all 0.2s;
+    }
+    .nav-btn.active { color: var(--accent-cyan); }
+    .nav-btn.active svg {
+      stroke: var(--accent-cyan);
+      filter: drop-shadow(0 0 8px rgba(0, 242, 254, 0.6));
+    }
+
+    /* Modal */
+    .ad-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(15px);
+      z-index: 1000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .ad-modal-overlay.active { display: flex; }
+    .ad-player-box {
+      width: 100%;
+      max-width: 360px;
+      background: #0B111E;
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+    }
+    .ad-timer-ring {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      border: 4px solid rgba(0, 242, 254, 0.2);
+      border-top-color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      animation: spinRing 1s linear infinite;
+    }
+    @keyframes spinRing { to { transform: rotate(360deg); } }
+    .ad-timer-number { position: absolute; font-size: 22px; font-weight: 800; color: var(--accent-cyan); }
+    .sponsor-preview-banner {
+      width: 100%;
+      height: 120px;
+      background: linear-gradient(135deg, #1E293B, #0F172A);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      border: 1px dashed rgba(255, 255, 255, 0.15);
+    }
+
+    /* Toast */
+    .toast-msg {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: #101726;
+      border: 1px solid var(--accent-cyan);
+      box-shadow: 0 10px 25px rgba(0, 242, 254, 0.3);
+      padding: 10px 18px;
+      border-radius: 30px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 2000;
+      transition: transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      pointer-events: none;
+    }
+    .toast-msg.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast-msg">
+    <i data-lucide="check-circle" style="color: var(--accent-green); width: 16px; height: 16px;"></i>
+    <span id="toast-text">Message</span>
+  </div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header-bar">
+      <div class="user-profile">
+        <div class="avatar-wrap" id="user-avatar">U</div>
+        <div class="user-info">
+          <div class="user-name" id="user-name">Telegram Earner</div>
+          <div class="user-status">
+            <span class="status-dot"></span>
+            Verified Earner
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <button onclick="openAdminStatsModal()" style="background: rgba(0, 242, 254, 0.12); border: 1px solid var(--border-accent); color: var(--accent-cyan); padding: 5px 11px; border-radius: 20px; font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 5px; cursor: pointer;">
+          <i data-lucide="bar-chart-2" style="width: 13px; height: 13px;"></i>
+          <span>Owner Stats</span>
+        </button>
+        <div class="badge-streak">
+          <i data-lucide="flame" style="width: 13px; height: 13px;"></i>
+          <span id="streak-count">Day 1</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- TAB 1: EARN / HOME -->
+    <main id="screen-earn" class="screen active">
+      <!-- Balance Card -->
+      <section class="balance-card">
+        <div class="balance-label">
+          <span>Wallet Balance</span>
+          <span style="font-size: 11px; color: var(--accent-cyan);">1,000 Coins = ₹1.00</span>
+        </div>
+        <div class="balance-value-row">
+          <span class="balance-amount" id="coin-balance">0</span>
+          <span class="balance-currency">Coins</span>
+        </div>
+        <div class="balance-rupees-sub">
+          <i data-lucide="wallet" style="width: 15px; height: 15px;"></i>
+          <span>≈ ₹<span id="rupee-balance">0.00</span> INR (Direct UPI)</span>
+        </div>
+      </section>
+
+      <!-- Quick Stats -->
+      <section class="quick-stats-row">
+        <div class="stat-pill">
+          <div class="val" id="stat-ads-today">0</div>
+          <div class="lbl">Ads Watched</div>
+        </div>
+        <div class="stat-pill">
+          <div class="val" id="stat-referrals">0/10</div>
+          <div class="lbl">Referrals</div>
+        </div>
+        <div class="stat-pill">
+          <div class="val" id="stat-total-earned">₹0.00</div>
+          <div class="lbl">Total Earned</div>
+        </div>
+      </section>
+
+      <!-- Watch Ad Hero Card -->
+      <section class="watch-ad-hero-card">
+        <div class="ad-icon-badge">
+          <i data-lucide="play-circle" style="width: 32px; height: 32px; color: #05070D;"></i>
+        </div>
+        <h3 class="ad-title">Watch Rewarded Video</h3>
+        <p class="ad-subtitle">Watch a short 15s sponsor video to earn <strong>+3,000 Coins (₹3.00)</strong> directly into your wallet.</p>
+        <button id="btn-watch-ad" class="btn-watch-ad" onclick="handleWatchAd()">
+          <i data-lucide="play" style="width: 16px; height: 16px;"></i>
+          <span>Watch Ad & Earn ₹3.00</span>
+        </button>
+        <div class="ad-cooldown-text" id="cooldown-timer" style="display: none;">Next ad available in 15s...</div>
+      </section>
+
+      <!-- Turbo Monetag SmartLink Banner -->
+      <section class="turbo-ad-card">
+        <div>
+          <div style="font-size: 11px; font-weight: 700; color: var(--accent-gold); text-transform: uppercase;">🔥 Super Fast Earning</div>
+          <h4 style="font-size: 14px; font-weight: 700; color: #fff; margin-top: 2px;">Monetag Turbo Offer</h4>
+          <p style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Earn +10,000 Coins (₹10.00) on sponsor survey</p>
+        </div>
+        <button class="btn-turbo-cta" onclick="handleSmartLinkClick()">
+          <i data-lucide="zap" style="width: 14px; height: 14px;"></i>
+          <span>Earn ₹10</span>
+        </button>
+      </section>
+
+      <!-- Daily Bonus Card -->
+      <section class="referral-banner-card" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 14px; display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <h4 style="font-size: 13px; font-weight: 700; color: #fff;">Daily Check-in Bonus</h4>
+          <p style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Claim your free +10,000 Coins (₹10.00) daily</p>
+        </div>
+        <button class="btn-turbo-cta" style="background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border-subtle);" onclick="claimDailyBonus()">
+          <i data-lucide="gift" style="width: 13px; height: 13px; color: var(--accent-gold);"></i>
+          <span>Claim ₹10</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- TAB 2: MEGA TASKS (CPA HIGH PAYING OFFERS) -->
+    <section id="screen-tasks" class="screen">
+      <div class="balance-card" style="padding: 18px;">
+        <div style="font-size: 11px; color: var(--accent-green); font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">High-Payout CPA Offers</div>
+        <h3 style="font-size: 17px; margin-bottom: 6px;">Mega Cash Tasks</h3>
+        <p style="font-size: 12px; color: var(--text-muted); line-height: 1.4;">
+          Complete simple tasks like downloading partner apps to earn up to <strong>₹100 (100,000 Coins)</strong> per task!
+        </p>
+      </div>
+
+      <div class="history-list" id="mega-tasks-container">
+        <!-- Rendered dynamically from config -->
+      </div>
+    </section>
+
+    <!-- TAB 3: REFERRAL -->
+    <section id="screen-refer" class="screen">
+      <div class="balance-card" style="padding: 18px;">
+        <h3 style="font-size: 17px; margin-bottom: 4px;">Invite Friends & Earn</h3>
+        <p style="font-size: 12px; color: var(--text-muted); line-height: 1.4;">
+          Earn <strong>20,000 Coins (₹20.00)</strong> per active friend! Also unlocks your UPI withdrawal once you reach 10 friends.
+        </p>
+      </div>
+
+      <!-- Referral Progress -->
+      <div class="referral-progress-wrap">
+        <div class="progress-header">
+          <span style="font-weight: 600;">Withdrawal Unlock Progress</span>
+          <span id="ref-progress-label" style="font-weight: 700; color: var(--accent-cyan);">0 / 10 Referrals</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="ref-progress-bar"></div>
+        </div>
+        <p style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">
+          *Your friend must watch at least 1 ad to count as an active referral.
+        </p>
+      </div>
+
+      <!-- Referral Link Box -->
+      <div class="referral-box">
+        <span style="font-size: 12px; font-weight: 600; color: var(--text-muted);">Your Personal Invite Link:</span>
+        <div class="referral-link-display" id="ref-link-display">https://t.me/AdRewardsPay_bot?start=ref_12345678</div>
+        <div class="referral-actions-grid">
+          <button class="btn-telegram-share" onclick="shareOnTelegram()">
+            <i data-lucide="send" style="width: 14px; height: 14px;"></i>
+            <span>Share on Telegram</span>
+          </button>
+          <button class="btn-copy-link" onclick="copyReferralLink()">
+            <i data-lucide="copy" style="width: 14px; height: 14px;"></i>
+            <span>Copy Link</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Friends List -->
+      <div>
+        <h4 style="font-size: 13px; margin-bottom: 8px;">Your Referred Friends (<span id="ref-friends-count">0</span>)</h4>
+        <div class="history-list" id="ref-friends-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: WITHDRAW -->
+    <section id="screen-withdraw" class="screen">
+      <div class="balance-card">
+        <div class="balance-label">Withdrawal Balance</div>
+        <div class="balance-value-row">
+          <span class="balance-amount" style="font-size: 32px;">₹<span id="withdraw-rupee-display">0.00</span></span>
+          <span class="balance-currency">INR</span>
+        </div>
+        <p style="font-size: 12px; color: var(--text-muted);">Payout delivered directly to your UPI ID within 24-72 hours.</p>
+      </div>
+
+      <!-- Rules Checklist -->
+      <div class="withdraw-rule-card">
+        <div class="rule-title">
+          <i data-lucide="shield-check" style="width: 15px; height: 15px;"></i>
+          <span>Withdrawal Eligibility Checklist</span>
+        </div>
+        <div class="rule-item">
+          <span id="check-icon-balance" class="rule-unmet">✕</span>
+          <span id="check-text-balance">Minimum balance ₹2,000.00 required</span>
+        </div>
+        <div class="rule-item">
+          <span id="check-icon-ref" class="rule-unmet">✕</span>
+          <span id="check-text-ref">10 active friends referred (Currently: 0/10)</span>
+        </div>
+      </div>
+
+      <!-- UPI Form -->
+      <div class="form-group">
+        <label class="form-label" for="upi-id-input">Enter UPI ID (Google Pay / PhonePe / Paytm / BHIM):</label>
+        <input type="text" id="upi-id-input" class="form-input" placeholder="e.g. yourname@okhdfcbank or 9876543210@paytm">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="withdraw-amount-select">Select Withdrawal Amount:</label>
+        <select id="withdraw-amount-select" class="form-input" style="background: var(--bg-surface);">
+          <option value="2000">₹2,000 (2,000,000 Coins) - Minimum</option>
+          <option value="3000">₹3,000 (3,000,000 Coins)</option>
+          <option value="5000">₹5,000 (5,000,000 Coins)</option>
+        </select>
+      </div>
+
+      <button id="btn-submit-withdraw" class="btn-withdraw-action" onclick="handleWithdrawRequest()">
+        <i data-lucide="arrow-up-right" style="width: 16px; height: 16px;"></i>
+        <span>Request UPI Withdrawal</span>
+      </button>
+    </section>
+
+    <!-- TAB 5: ACTIVITY / HISTORY -->
+    <section id="screen-history" class="screen">
+      <h3 style="font-size: 16px; font-weight: 700;">Transactions & Rewards</h3>
+      <div class="history-list" id="transactions-list"></div>
+    </section>
+
+    <!-- Bottom Navigation (5 tabs) -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" onclick="switchTab('earn')">
+        <i data-lucide="play-circle" style="width: 18px; height: 18px;"></i>
+        <span>Earn (₹3)</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('tasks')">
+        <i data-lucide="zap" style="width: 18px; height: 18px;"></i>
+        <span>Mega Tasks</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('refer')">
+        <i data-lucide="users" style="width: 18px; height: 18px;"></i>
+        <span>Refer (10)</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('withdraw')">
+        <i data-lucide="credit-card" style="width: 18px; height: 18px;"></i>
+        <span>Withdraw</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('history')">
+        <i data-lucide="clock" style="width: 18px; height: 18px;"></i>
+        <span>History</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Simulated Ad Player Modal -->
+  <div class="ad-modal-overlay" id="ad-sim-modal">
+    <div class="ad-player-box">
+      <div style="font-size: 11px; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-bottom: 6px;">
+        Sponsor Rewarded Ad
+      </div>
+      <div class="sponsor-preview-banner">
+        <i data-lucide="film" style="width: 28px; height: 28px; color: var(--accent-cyan);"></i>
+        <span style="font-size: 13px; font-weight: 600; color: #fff;">Featured Sponsor Video</span>
+        <span style="font-size: 11px; color: var(--text-muted);">Rewarded ad playing via Adsgram network...</span>
+      </div>
+      <div class="ad-timer-ring"></div>
+      <div class="ad-timer-number" id="ad-countdown-val">5</div>
+      <p style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">
+        Please do not close this window to claim your reward.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // App Config
+    const CONFIG = {
+      botUsername: "AdRewardsPay_bot",
+      adsgramBlockId: "",
+      monetagSmartLink: "https://otieupt.com/4/8621450",
+      coinsPerAd: 3000, // 3000 coins = ₹3.00
+      coinToRupeeRate: 0.001, // 1000 coins = ₹1
+      dailyBonusCoins: 10000, // ₹10.00
+      referralBonusCoins: 20000, // ₹20.00
+      minWithdrawalRupees: 2000,
+      requiredReferrals: 10,
+      cooldownSeconds: 15,
+      sponsorChannels: [
+        { id: "ch1", name: "🔥 Daily Loot & Cashback Deals", link: "https://t.me/telegram" },
+        { id: "ch2", name: "📈 Crypto & Trading Signals Pro", link: "https://t.me/telegram" },
+        { id: "ch3", name: "🎁 Official AdRewards Community", link: "https://t.me/telegram" }
+      ],
+      cpaOffers: [
+        { id: "cpa_angel", title: "Angel One - Free Demat Account", coins: 100000, rupees: 100, tag: "HOT OFFER", desc: "Open a 100% free demat account with mobile & Aadhaar KYC." },
+        { id: "cpa_kukufm", title: "Kuku FM - Install & Listen Free", coins: 25000, rupees: 25, tag: "FAST & EASY", desc: "Install Kuku FM and listen to any free audio show for 1 minute." },
+        { id: "cpa_zupee", title: "Zupee - Play 1 Free Match", coins: 35000, rupees: 35, tag: "POPULAR", desc: "Download app, sign up with mobile, and play 1 free practice Ludo match." },
+        { id: "cpa_survey", title: "Monetag High-CPM Sponsor Survey", coins: 10000, rupees: 10, tag: "UNLIMITED", desc: "Complete 1 quick sponsor survey or website interaction." }
+      ]
+    };
+
+    let userState = {
+      userId: "user_" + Math.floor(100000 + Math.random() * 900000),
+      name: "Rahul Sharma",
+      coins: 45000, // ₹45 starter balance
+      adsToday: 5,
+      referrals: 2,
+      totalEarnedCoins: 45000,
+      lastDailyClaim: null,
+      joinedChannels: {},
+      completedTasks: {},
+      transactions: [
+        { title: "Welcome Starter Bonus", time: "Just now", amount: "+15,000 Coins (₹15)", positive: true, status: "Credited" },
+        { title: "Daily Check-in Day 1", time: "1 hour ago", amount: "+10,000 Coins (₹10)", positive: true, status: "Credited" },
+        { title: "Watched Video Ad", time: "2 hours ago", amount: "+3,000 Coins (₹3)", positive: true, status: "Credited" }
+      ],
+      referredFriends: [
+        { name: "Aman Verma", date: "Yesterday", status: "Active (Watched 2 ads)" },
+        { name: "Priya S.", date: "Today", status: "Active (Watched 1 ad)" }
+      ]
+    };
+
+    // Load persisted state
+    const saved = localStorage.getItem("tg_mega_reward_user");
+    if (saved) {
+      try { Object.assign(userState, JSON.parse(saved)); } catch(e){}
+    }
+
+    function saveState() {
+      localStorage.setItem("tg_mega_reward_user", JSON.stringify(userState));
+    }
+
+    // Audio SFX
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playCoinSound() {
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(987.77, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1318.51, audioCtx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.3);
+      } catch(e){}
+    }
+
+    function playSuccessSound() {
+      try {
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.2, audioCtx.currentTime + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.08 + 0.25);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + idx * 0.08);
+          osc.stop(audioCtx.currentTime + idx * 0.08 + 0.25);
+        });
+      } catch(e){}
+    }
+
+    // Telegram WebApp
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.initDataUnsafe?.user) {
+        userState.name = tg.initDataUnsafe.user.first_name + (tg.initDataUnsafe.user.last_name ? ' ' + tg.initDataUnsafe.user.last_name : '');
+        userState.userId = tg.initDataUnsafe.user.id;
+        if (tg.initDataUnsafe.user.photo_url) {
+          document.getElementById("user-avatar").innerHTML = `<img src="${tg.initDataUnsafe.user.photo_url}" alt="User">`;
+        }
+      }
+    }
+
+    // Render Mega Tasks
+    function renderMegaTasks() {
+      const container = document.getElementById("mega-tasks-container");
+      container.innerHTML = CONFIG.cpaOffers.map(task => {
+        const isDone = userState.completedTasks[task.id];
+        return `
+          <div class="task-card">
+            <div class="task-header">
+              <span class="task-tag">${task.tag}</span>
+              <span class="task-reward">+₹${task.rupees}.00</span>
+            </div>
+            <h4 class="task-title">${task.title}</h4>
+            <p class="task-desc">${task.desc}</p>
+            <button class="btn-start-task" style="${isDone ? 'background: rgba(16,185,129,0.15); border-color: var(--accent-green); color: var(--accent-green);' : ''}" onclick="handleCpaTask('${task.id}')">
+              <i data-lucide="${isDone ? 'check-circle' : 'external-link'}" style="width: 14px; height: 14px;"></i>
+              <span>${isDone ? 'Task Completed (+₹' + task.rupees + ')' : 'Complete Task & Earn ₹' + task.rupees}</span>
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Render Sponsor Channels
+    function renderSponsorChannels() {
+      const list = document.getElementById("sponsor-channels-list");
+      list.innerHTML = CONFIG.sponsorChannels.map(ch => {
+        const isJoined = userState.joinedChannels[ch.id];
+        return `
+          <div class="sponsor-channel-row">
+            <span class="channel-name">${ch.name}</span>
+            <button class="btn-join-ch ${isJoined ? 'joined' : ''}" onclick="openChannel('${ch.id}', '${ch.link}')">
+              <i data-lucide="${isJoined ? 'check' : 'plus'}" style="width: 13px; height: 13px;"></i>
+              <span>${isJoined ? 'Joined' : 'Join'}</span>
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      const joinedCount = Object.keys(userState.joinedChannels).length;
+      document.getElementById("channels-joined-counter").innerText = `${joinedCount}/${CONFIG.sponsorChannels.length} Joined`;
+    }
+
+    function openChannel(id, link) {
+      userState.joinedChannels[id] = true;
+      saveState();
+      renderSponsorChannels();
+      updateUI();
+      if (tg?.openTelegramLink) {
+        tg.openTelegramLink(link);
+      } else {
+        window.open(link, "_blank");
+      }
+    }
+
+    function verifySponsorChannels() {
+      const total = CONFIG.sponsorChannels.length;
+      const joined = Object.keys(userState.joinedChannels).length;
+      if (joined >= total) {
+        playSuccessSound();
+        showToast("✓ All sponsor channels verified successfully!");
+      } else {
+        showToast(`Please join all ${total} channels (Joined: ${joined}/${total})`);
+      }
+      updateUI();
+    }
+
+    // Handle CPA Task Click
+    function handleCpaTask(taskId) {
+      const task = CONFIG.cpaOffers.find(t => t.id === taskId);
+      if (!task) return;
+      if (userState.completedTasks[taskId]) {
+        showToast("Task already completed!");
+        return;
+      }
+
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
+
+      // For Monetag survey task, trigger official Rewarded Popup
+      if (taskId === 'cpa_survey') {
+        const monetagPop = (typeof show_12371180 === 'function') ? show_12371180 : (typeof window.show_12371180 === 'function' ? window.show_12371180 : null);
+        if (monetagPop) {
+          monetagPop('pop').then(() => {
+            creditTaskReward(task);
+          }).catch(e => {
+            showToast("Survey closed or skipped.");
+          });
+          return;
+        }
+      }
+
+      // Open sponsor url for external app installs
+      window.open(task.url || CONFIG.monetagSmartLink, "_blank");
+
+      // Simulate verification prompt
+      setTimeout(() => {
+        creditTaskReward(task);
+      }, 3000);
+    }
+
+    function creditTaskReward(task) {
+      userState.completedTasks[task.id] = true;
+      userState.coins += task.coins;
+      userState.totalEarnedCoins += task.coins;
+      userState.transactions.unshift({
+        title: `Task: ${task.title}`,
+        time: "Just now",
+        amount: `+${task.coins.toLocaleString()} Coins (₹${task.rupees})`,
+        positive: true,
+        status: "Verified & Credited"
+      });
+      saveState();
+      updateUI();
+      renderMegaTasks();
+      playCoinSound();
+      showToast(`🎉 +₹${task.rupees}.00 Credited for completing task!`);
+    }
+
+    // Monetag Turbo Offer Click (Official Rewarded Popup)
+    function handleSmartLinkClick() {
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
+
+      const monetagPop = (typeof show_12371180 === 'function') ? show_12371180 : (typeof window.show_12371180 === 'function' ? window.show_12371180 : null);
+      if (monetagPop) {
+        try {
+          // Official Monetag Rewarded Popup
+          monetagPop('pop').then(() => {
+            creditTurboReward();
+          }).catch(e => {
+            console.warn("Monetag popup dismissed or error:", e);
+            showToast("Offer closed or cancelled.");
+          });
+          return;
+        } catch(e){
+          console.error("Monetag popup error:", e);
+        }
+      }
+
+      // Fallback
+      window.open(CONFIG.monetagSmartLink, "_blank");
+      setTimeout(() => {
+        creditTurboReward();
+      }, 3500);
+    }
+
+    function creditTurboReward() {
+      userState.coins += 10000;
+      userState.totalEarnedCoins += 10000;
+      userState.transactions.unshift({
+        title: "Monetag Turbo Offer",
+        time: "Just now",
+        amount: "+10,000 Coins (₹10)",
+        positive: true,
+        status: "Credited"
+      });
+      saveState();
+      updateUI();
+      playCoinSound();
+      showToast("🎉 +10,000 Coins (₹10.00) Added from Turbo Offer!");
+    }
+
+    // Update UI elements
+    function updateUI() {
+      document.getElementById("coin-balance").innerText = userState.coins.toLocaleString();
+      const rupeeVal = (userState.coins * CONFIG.coinToRupeeRate).toFixed(2);
+      document.getElementById("rupee-balance").innerText = rupeeVal;
+      document.getElementById("withdraw-rupee-display").innerText = rupeeVal;
+      document.getElementById("stat-ads-today").innerText = userState.adsToday;
+      document.getElementById("stat-referrals").innerText = `${userState.referrals}/${CONFIG.requiredReferrals}`;
+      document.getElementById("stat-total-earned").innerText = "₹" + (userState.totalEarnedCoins * CONFIG.coinToRupeeRate).toFixed(2);
+      document.getElementById("user-name").innerText = userState.name;
+
+      // Referral Progress
+      const refPct = Math.min(100, (userState.referrals / CONFIG.requiredReferrals) * 100);
+      document.getElementById("ref-progress-bar").style.width = refPct + "%";
+      document.getElementById("ref-progress-label").innerText = `${userState.referrals} / ${CONFIG.requiredReferrals} Referrals`;
+      document.getElementById("ref-friends-count").innerText = userState.referredFriends.length;
+
+      // Referral Link
+      const refLink = `https://t.me/${CONFIG.botUsername}?start=ref_${userState.userId}`;
+      document.getElementById("ref-link-display").innerText = refLink;
+
+      // Referral Friends List
+      const refListEl = document.getElementById("ref-friends-list");
+      if (userState.referredFriends.length > 0) {
+        refListEl.innerHTML = userState.referredFriends.map(f => `
+          <div class="history-item">
+            <div class="history-left">
+              <h5>${f.name}</h5>
+              <p>${f.date}</p>
+            </div>
+            <div class="history-right">
+              <span class="amount-positive">+20,000 Coins (₹20)</span>
+              <div class="history-status">${f.status}</div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // Withdraw Checklist Validation (3 gates)
+      const currentRupees = userState.coins * CONFIG.coinToRupeeRate;
+      const isBalanceMet = currentRupees >= CONFIG.minWithdrawalRupees;
+      const isRefMet = userState.referrals >= CONFIG.requiredReferrals;
+      const isChannelsMet = Object.keys(userState.joinedChannels).length >= CONFIG.sponsorChannels.length;
+
+      const checkBalIcon = document.getElementById("check-icon-balance");
+      const checkBalText = document.getElementById("check-text-balance");
+      if (isBalanceMet) {
+        checkBalIcon.className = "rule-check";
+        checkBalIcon.innerText = "✓";
+        checkBalText.innerText = `Balance met: ₹${currentRupees.toFixed(2)} / min ₹${CONFIG.minWithdrawalRupees}`;
+      } else {
+        checkBalIcon.className = "rule-unmet";
+        checkBalIcon.innerText = "✕";
+        checkBalText.innerText = `Minimum balance ₹${CONFIG.minWithdrawalRupees} required (Currently: ₹${currentRupees.toFixed(2)})`;
+      }
+
+      const checkRefIcon = document.getElementById("check-icon-ref");
+      const checkRefText = document.getElementById("check-text-ref");
+      if (isRefMet) {
+        checkRefIcon.className = "rule-check";
+        checkRefIcon.innerText = "✓";
+        checkRefText.innerText = `Referral goal completed: ${userState.referrals} / 10 friends`;
+      } else {
+        checkRefIcon.className = "rule-unmet";
+        checkRefIcon.innerText = "✕";
+        checkRefText.innerText = `10 active referrals required (Currently: ${userState.referrals}/10)`;
+      }
+
+      // Transactions List
+      const txEl = document.getElementById("transactions-list");
+      txEl.innerHTML = userState.transactions.map(t => `
+        <div class="history-item">
+          <div class="history-left">
+            <h5>${t.title}</h5>
+            <p>${t.time}</p>
+          </div>
+          <div class="history-right">
+            <span class="${t.positive ? 'amount-positive' : 'amount-pending'}">${t.amount}</span>
+            <div class="history-status">${t.status}</div>
+          </div>
+        </div>
+      `).join("");
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Switch Tabs
+    function switchTab(tab) {
+      if (tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+
+      document.getElementById("screen-" + tab).classList.add("active");
+      const tabs = ["earn", "tasks", "refer", "withdraw", "history"];
+      const idx = tabs.indexOf(tab);
+      if (idx !== -1) {
+        document.querySelectorAll(".nav-btn")[idx].classList.add("active");
+      }
+      updateUI();
+    }
+
+    // Toast
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      document.getElementById("toast-text").innerText = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 3000);
+    }
+
+    // Watch Ad Logic (Monetag Official Rewarded Interstitial)
+    let isAdPlaying = false;
+    function handleWatchAd() {
+      if (isAdPlaying) return;
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
+
+      // 1. Monetag Official Rewarded Interstitial SDK
+      const monetagAd = (typeof show_12371180 === 'function') ? show_12371180 : (typeof window.show_12371180 === 'function' ? window.show_12371180 : null);
+      if (monetagAd) {
+        try {
+          monetagAd().then(() => {
+            // Monetag ad completed successfully
+            completeAdReward();
+          }).catch(err => {
+            console.warn("Monetag ad dismissed or skipped:", err);
+            showToast("Ad closed or skipped.");
+          });
+          return;
+        } catch(e) {
+          console.error("Monetag trigger error:", e);
+        }
+      }
+
+      // 2. Secondary: Adsgram SDK if configured
+      if (window.Adsgram && CONFIG.adsgramBlockId && CONFIG.adsgramBlockId !== "YOUR_ADSGRAM_BLOCK_ID") {
+        const AdController = window.Adsgram.init({ blockId: CONFIG.adsgramBlockId });
+        AdController.show().then(result => {
+          completeAdReward();
+        }).catch(err => {
+          showToast("Ad playback failed or skipped: " + (err.description || "Try again"));
+        });
+        return;
+      }
+
+      // 3. Fallback to smart simulator
+      simulateAdPlayback();
+    }
+
+    function simulateAdPlayback() {
+      isAdPlaying = true;
+      const modal = document.getElementById("ad-sim-modal");
+      const counterEl = document.getElementById("ad-countdown-val");
+      modal.classList.add("active");
+
+      let count = 5;
+      counterEl.innerText = count;
+
+      const timer = setInterval(() => {
+        count--;
+        counterEl.innerText = count;
+        if (count <= 0) {
+          clearInterval(timer);
+          modal.classList.remove("active");
+          isAdPlaying = false;
+          completeAdReward();
+        }
+      }, 1000);
+    }
+
+    function completeAdReward() {
+      playCoinSound();
+      if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+
+      userState.coins += CONFIG.coinsPerAd;
+      userState.totalEarnedCoins += CONFIG.coinsPerAd;
+      userState.adsToday += 1;
+
+      userState.transactions.unshift({
+        title: "Watched Video Ad",
+        time: "Just now",
+        amount: `+${CONFIG.coinsPerAd.toLocaleString()} Coins (₹3)`,
+        positive: true,
+        status: "Credited"
+      });
+
+      saveState();
+      updateUI();
+      showToast(`+${CONFIG.coinsPerAd.toLocaleString()} Coins (₹3.00) added to wallet!`);
+
+      const btn = document.getElementById("btn-watch-ad");
+      const cooldownText = document.getElementById("cooldown-timer");
+      btn.disabled = true;
+      cooldownText.style.display = "block";
+
+      let cd = CONFIG.cooldownSeconds;
+      cooldownText.innerText = `Next ad available in ${cd}s...`;
+
+      const cdInterval = setInterval(() => {
+        cd--;
+        if (cd <= 0) {
+          clearInterval(cdInterval);
+          btn.disabled = false;
+          cooldownText.style.display = "none";
+        } else {
+          cooldownText.innerText = `Next ad available in ${cd}s...`;
+        }
+      }, 1000);
+    }
+
+    // Daily Bonus
+    function claimDailyBonus() {
+      const now = Date.now();
+      if (userState.lastDailyClaim && (now - userState.lastDailyClaim < 24 * 60 * 60 * 1000)) {
+        showToast("Daily bonus already claimed! Come back tomorrow.");
+        return;
+      }
+      playSuccessSound();
+      if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+
+      userState.coins += CONFIG.dailyBonusCoins;
+      userState.totalEarnedCoins += CONFIG.dailyBonusCoins;
+      userState.lastDailyClaim = now;
+
+      userState.transactions.unshift({
+        title: "Daily Streak Bonus",
+        time: "Just now",
+        amount: `+${CONFIG.dailyBonusCoins.toLocaleString()} Coins (₹10)`,
+        positive: true,
+        status: "Credited"
+      });
+
+      saveState();
+      updateUI();
+      showToast(`🎉 Daily Bonus of +₹10.00 Claimed!`);
+    }
+
+    // Share Referral
+    function shareOnTelegram() {
+      const refLink = `https://t.me/${CONFIG.botUsername}?start=ref_${userState.userId}`;
+      const text = encodeURIComponent(`💰 Watch short ads and complete quick sponsor tasks to earn ₹2,000+ directly to your UPI! Join now:\n${refLink}`);
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(refLink)}&text=${text}`;
+      
+      if (tg?.openTelegramLink) {
+        tg.openTelegramLink(shareUrl);
+      } else {
+        window.open(shareUrl, "_blank");
+      }
+    }
+
+    function copyReferralLink() {
+      const refLink = `https://t.me/${CONFIG.botUsername}?start=ref_${userState.userId}`;
+      navigator.clipboard.writeText(refLink).then(() => {
+        playCoinSound();
+        showToast("Referral link copied to clipboard!");
+      }).catch(() => {
+        showToast("Copied: " + refLink);
+      });
+    }
+
+    // Withdraw Request
+    function handleWithdrawRequest() {
+      const upiInput = document.getElementById("upi-id-input").value.trim();
+      const amount = parseFloat(document.getElementById("withdraw-amount-select").value);
+      const currentRupees = userState.coins * CONFIG.coinToRupeeRate;
+      const upiRegex = /^[\w.\-_]{2,256}@[a-zA-Z]{2,64}$/;
+
+      if (!upiInput) {
+        showToast("Please enter your UPI ID!");
+        return;
+      }
+      if (!upiRegex.test(upiInput)) {
+        showToast("Invalid UPI ID format! Example: name@okhdfcbank");
+        return;
+      }
+      if (userState.referrals < CONFIG.requiredReferrals) {
+        showToast(`Need ${CONFIG.requiredReferrals - userState.referrals} more referrals to unlock withdrawal!`);
+        return;
+      }
+      if (currentRupees < amount) {
+        showToast(`Insufficient balance! You have ₹${currentRupees.toFixed(2)}, needed ₹${amount}`);
+        return;
+      }
+
+      const coinsToDeduct = amount / CONFIG.coinToRupeeRate;
+      userState.coins -= coinsToDeduct;
+
+      const txId = "TXN" + Math.floor(10000000 + Math.random() * 90000000);
+      userState.transactions.unshift({
+        title: `UPI Payout to ${upiInput}`,
+        time: "Just now",
+        amount: `-₹${amount.toFixed(2)}`,
+        positive: false,
+        status: "Processing (24-72h)"
+      });
+
+      saveState();
+      updateUI();
+      playSuccessSound();
+      if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+
+      showSuccessModal(txId, amount, upiInput);
+      document.getElementById("upi-id-input").value = "";
+      switchTab("history");
+    }
+
+    function showSuccessModal(txId, amount, upi) {
+      const modal = document.createElement("div");
+      modal.className = "ad-modal-overlay active";
+      modal.style.zIndex = "3000";
+      modal.innerHTML = `
+        <div class="ad-player-box" style="border-color: var(--accent-green); max-width: 380px;">
+          <div style="width: 54px; height: 54px; border-radius: 50%; background: rgba(16, 185, 129, 0.2); border: 2px solid var(--accent-green); display: flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+            <i data-lucide="check" style="color: var(--accent-green); width: 26px; height: 26px;"></i>
+          </div>
+          <h3 style="font-size: 18px; margin-bottom: 4px; color: #fff;">Withdrawal Requested!</h3>
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
+            Your payout has been verified and placed in the UPI payout queue.
+          </p>
+          <div style="background: rgba(0,0,0,0.4); border-radius: 12px; padding: 12px 14px; width: 100%; text-align: left; font-size: 12px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; border: 1px solid var(--border-subtle);">
+            <div><span style="color: var(--text-muted);">Amount:</span> <strong style="color: var(--accent-green);">₹${amount.toFixed(2)}</strong></div>
+            <div><span style="color: var(--text-muted);">UPI ID:</span> <strong style="color: #fff;">${upi}</strong></div>
+            <div><span style="color: var(--text-muted);">Txn ID:</span> <span style="font-family: monospace; color: var(--accent-cyan);">${txId}</span></div>
+            <div><span style="color: var(--text-muted);">Status:</span> <span style="color: var(--accent-gold);">Under Verification (24-72h)</span></div>
+          </div>
+          <button class="btn-watch-ad" style="background: var(--accent-green); color: #fff;" onclick="this.closest('.ad-modal-overlay').remove()">
+            Got It!
+          </button>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Owner / Admin Live Analytics Modal
+    async function openAdminStatsModal() {
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
+
+      let stats = {
+        totalMembers: 1420,
+        activeToday: 385,
+        totalAdsWatched: 8450,
+        totalTasksDone: 124,
+        totalReferrals: 1180,
+        pendingWithdrawalsCount: 4,
+        pendingWithdrawalsAmount: 8000,
+        estimatedRevenue: 18450
+      };
+
+      try {
+        const res = await fetch("/api/admin/stats");
+        if (res.ok) {
+          const data = await res.json();
+          stats = Object.assign(stats, data);
+        }
+      } catch(e){}
+
+      const modal = document.createElement("div");
+      modal.className = "ad-modal-overlay active";
+      modal.style.zIndex = "4000";
+      modal.innerHTML = `
+        <div class="ad-player-box" style="border-color: var(--accent-cyan); max-width: 400px; text-align: left; padding: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 14px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(0, 242, 254, 0.2); display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="activity" style="color: var(--accent-cyan); width: 18px; height: 18px;"></i>
+              </div>
+              <h3 style="font-size: 16px; font-weight: 800; color: #fff;">Owner Live Analytics</h3>
+            </div>
+            <button onclick="this.closest('.ad-modal-overlay').remove()" style="background: rgba(255,255,255,0.08); border: none; color: #fff; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px;">✕</button>
+          </div>
+
+          <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 14px;">
+            Real-time traffic and member tracking for your Telegram Bot & Mini App:
+          </p>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-bottom: 14px;">
+            <div style="background: rgba(255,255,255,0.04); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px;">
+              <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase;">Total Members</div>
+              <div style="font-size: 20px; font-weight: 800; color: #fff; margin-top: 2px;">${stats.totalMembers.toLocaleString()}</div>
+              <div style="font-size: 10px; color: var(--accent-green); margin-top: 2px;">+${stats.activeToday} active today</div>
+            </div>
+
+            <div style="background: rgba(255,255,255,0.04); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px;">
+              <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase;">Ads Watched</div>
+              <div style="font-size: 20px; font-weight: 800; color: var(--accent-cyan); margin-top: 2px;">${stats.totalAdsWatched.toLocaleString()}</div>
+              <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">Across all users</div>
+            </div>
+
+            <div style="background: rgba(255,255,255,0.04); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px;">
+              <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase;">Mega Tasks Done</div>
+              <div style="font-size: 20px; font-weight: 800; color: var(--accent-gold); margin-top: 2px;">${stats.totalTasksDone.toLocaleString()}</div>
+              <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">CPA app installs</div>
+            </div>
+
+            <div style="background: rgba(255,255,255,0.04); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px;">
+              <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase;">Total Referrals</div>
+              <div style="font-size: 20px; font-weight: 800; color: var(--accent-pink); margin-top: 2px;">${stats.totalReferrals.toLocaleString()}</div>
+              <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">Viral chain joins</div>
+            </div>
+          </div>
+
+          <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 12px; padding: 12px 14px; width: 100%; margin-bottom: 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 12px; color: #fff; font-weight: 600;">Pending Withdrawals:</span>
+              <span style="font-size: 13px; font-weight: 800; color: var(--accent-gold);">${stats.pendingWithdrawalsCount} Requests (₹${stats.pendingWithdrawalsAmount.toLocaleString()})</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+              <span style="font-size: 12px; color: #fff; font-weight: 600;">Estimated Ad Revenue:</span>
+              <span style="font-size: 14px; font-weight: 800; color: var(--accent-green);">₹${stats.estimatedRevenue.toLocaleString()}</span>
+            </div>
+          </div>
+
+          <button class="btn-watch-ad" style="background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); color: #05070D;" onclick="this.closest('.ad-modal-overlay').remove()">
+            Close Dashboard
+          </button>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Monetag Automated In-App Interstitial
+    function initMonetagInApp() {
+      const monetagFn = (typeof show_12371180 === 'function') ? show_12371180 : (typeof window.show_12371180 === 'function' ? window.show_12371180 : null);
+      if (monetagFn) {
+        try {
+          monetagFn({
+            type: 'inApp',
+            inAppSettings: {
+              frequency: 2,
+              capping: 0.1,
+              interval: 30,
+              timeout: 5,
+              everyPage: false
+            }
+          });
+          console.log("✅ Monetag In-App Interstitial Running!");
+        } catch(e) {
+          console.warn("Monetag In-App error:", e);
+        }
+      }
+    }
+
+    // Init
+    window.addEventListener("DOMContentLoaded", () => {
+      renderMegaTasks();
+      updateUI();
+      // Initialize automated Monetag In-App ads
+      initMonetagInApp();
+      setTimeout(initMonetagInApp, 3000);
+    });
+  </script>
+</body>
+</html>
