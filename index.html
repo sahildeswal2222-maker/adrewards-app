@@ -1049,10 +1049,10 @@
         { id: "ch3", name: "🎁 Official AdRewards Community", link: "https://t.me/telegram" }
       ],
       cpaOffers: [
-        { id: "cpa_angel", title: "Angel One - Free Demat Account", coins: 100000, rupees: 100, tag: "HOT OFFER", desc: "Open a 100% free demat account with mobile & Aadhaar KYC." },
-        { id: "cpa_kukufm", title: "Kuku FM - Install & Listen Free", coins: 25000, rupees: 25, tag: "FAST & EASY", desc: "Install Kuku FM and listen to any free audio show for 1 minute." },
-        { id: "cpa_zupee", title: "Zupee - Play 1 Free Match", coins: 35000, rupees: 35, tag: "POPULAR", desc: "Download app, sign up with mobile, and play 1 free practice Ludo match." },
-        { id: "cpa_survey", title: "Monetag High-CPM Sponsor Survey", coins: 10000, rupees: 10, tag: "UNLIMITED", desc: "Complete 1 quick sponsor survey or website interaction." }
+        { id: "cpa_angel", title: "Angel One - Free Demat Account", coins: 100000, rupees: 100, tag: "HOT OFFER", desc: "Open a 100% free demat account with mobile & Aadhaar KYC.", url: "https://angelone.in" },
+        { id: "cpa_kukufm", title: "Kuku FM - Install & Listen Free", coins: 25000, rupees: 25, tag: "FAST & EASY", desc: "Install Kuku FM and listen to any free audio show for 1 minute.", url: "https://kukufm.com" },
+        { id: "cpa_zupee", title: "Zupee - Play 1 Free Match", coins: 35000, rupees: 35, tag: "POPULAR", desc: "Download app, sign up with mobile, and play 1 free practice Ludo match.", url: "https://zupee.com" },
+        { id: "cpa_survey", title: "Monetag High-CPM Sponsor Survey", coins: 10000, rupees: 10, tag: "UNLIMITED", desc: "Complete 1 quick sponsor survey or website interaction.", url: "https://otieupt.com/4/8621450" }
       ]
     };
 
@@ -1136,26 +1136,144 @@
       }
     }
 
+    // Universal External URL Opener (Compatible with Telegram Mini App & Browser)
+    function openExternalUrl(url) {
+      if (!url) return;
+      try {
+        if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openLink === "function") {
+          window.Telegram.WebApp.openLink(url);
+          return;
+        }
+      } catch (err) {
+        console.error("Telegram openLink error:", err);
+      }
+      try {
+        const newWin = window.open(url, "_blank");
+        if (!newWin || newWin.closed || typeof newWin.closed === "undefined") {
+          window.location.href = url;
+        }
+      } catch (e) {
+        window.location.href = url;
+      }
+    }
+
     // Render Mega Tasks
     function renderMegaTasks() {
       const container = document.getElementById("mega-tasks-container");
+      if (!container) return;
       container.innerHTML = CONFIG.cpaOffers.map(task => {
         const isDone = userState.completedTasks[task.id];
         return `
-          <div class="task-card">
+          <div class="task-card" onclick="openTaskModal('${task.id}')" style="cursor: pointer;">
             <div class="task-header">
               <span class="task-tag">${task.tag}</span>
               <span class="task-reward">+₹${task.rupees}.00</span>
             </div>
             <h4 class="task-title">${task.title}</h4>
             <p class="task-desc">${task.desc}</p>
-            <button class="btn-start-task" style="${isDone ? 'background: rgba(16,185,129,0.15); border-color: var(--accent-green); color: var(--accent-green);' : ''}" onclick="handleCpaTask('${task.id}')">
+            <button class="btn-start-task" style="${isDone ? 'background: rgba(16,185,129,0.15); border-color: var(--accent-green); color: var(--accent-green);' : ''}" onclick="event.stopPropagation(); openTaskModal('${task.id}')">
               <i data-lucide="${isDone ? 'check-circle' : 'external-link'}" style="width: 14px; height: 14px;"></i>
-              <span>${isDone ? 'Task Completed (+₹' + task.rupees + ')' : 'Complete Task & Earn ₹' + task.rupees}</span>
+              <span>${isDone ? 'Task Completed (+₹' + task.rupees + ')' : 'Open Task & Earn ₹' + task.rupees}</span>
             </button>
           </div>
         `;
       }).join("");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Interactive Task Modal
+    function openTaskModal(taskId) {
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
+      const task = CONFIG.cpaOffers.find(t => t.id === taskId);
+      if (!task) return;
+
+      const isDone = userState.completedTasks[taskId];
+      const existing = document.getElementById("task-details-modal");
+      if (existing) existing.remove();
+
+      const modal = document.createElement("div");
+      modal.id = "task-details-modal";
+      modal.className = "ad-modal-overlay active";
+      modal.style.zIndex = "1200";
+
+      modal.innerHTML = `
+        <div class="ad-player-box" style="max-width: 360px; text-align: left; padding: 22px; position: relative;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <span class="task-tag" style="font-size: 11px;">${task.tag}</span>
+            <button onclick="document.getElementById('task-details-modal').remove()" style="background: rgba(255,255,255,0.08); border: none; color: #fff; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px;">✕</button>
+          </div>
+
+          <h3 style="font-size: 17px; font-weight: 700; color: #fff; margin-bottom: 8px;">${task.title}</h3>
+          
+          <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+            <span style="font-size: 12px; color: var(--text-muted);">Reward:</span>
+            <span style="font-size: 16px; font-weight: 800; color: var(--accent-green);">+₹${task.rupees}.00 (${task.coins.toLocaleString()} Coins)</span>
+          </div>
+
+          <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px; margin-bottom: 16px;">
+            <div style="font-size: 12px; font-weight: 600; color: var(--accent-cyan); margin-bottom: 8px;">Steps to Complete:</div>
+            <div style="font-size: 12px; color: var(--text-muted); line-height: 1.6;">
+              <p>1️⃣ Tap <strong>"Open Offer Link 🚀"</strong> below.</p>
+              <p>2️⃣ Complete the simple task on the partner page.</p>
+              <p>3️⃣ Return here & tap <strong>"Claim Reward (+₹${task.rupees})"</strong> to get credited!</p>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <button class="btn-start-task" style="background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); color: #000; font-weight: 700; padding: 13px;" onclick="triggerTaskLink('${task.id}')">
+              <i data-lucide="external-link" style="width: 16px; height: 16px;"></i>
+              <span>Open Offer Link 🚀</span>
+            </button>
+
+            <button class="btn-start-task" style="${isDone ? 'background: rgba(16,185,129,0.15); border-color: var(--accent-green); color: var(--accent-green);' : 'background: linear-gradient(135deg, #10B981, #059669); color: #fff; font-weight: 700;'} padding: 13px;" onclick="claimTaskRewardFromModal('${task.id}')">
+              <i data-lucide="${isDone ? 'check-circle' : 'gift'}" style="width: 16px; height: 16px;"></i>
+              <span>${isDone ? 'Already Claimed (+₹' + task.rupees + ')' : 'Claim Reward (+₹' + task.rupees + ') 🎉'}</span>
+            </button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function triggerTaskLink(taskId) {
+      const task = CONFIG.cpaOffers.find(t => t.id === taskId);
+      if (!task) return;
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
+
+      const targetUrl = task.url || CONFIG.monetagSmartLink;
+
+      if (taskId === 'cpa_survey') {
+        const monetagPop = (typeof show_12371180 === 'function') ? show_12371180 : (typeof window.show_12371180 === 'function' ? window.show_12371180 : null);
+        if (monetagPop) {
+          try {
+            monetagPop('pop').then(() => {
+              showToast("Survey finished! Tap Claim Reward 🎉");
+            }).catch(() => {
+              openExternalUrl(targetUrl);
+            });
+            return;
+          } catch(e) {
+            console.warn(e);
+          }
+        }
+      }
+
+      openExternalUrl(targetUrl);
+      showToast("Opening partner offer... Complete it and return to claim!");
+    }
+
+    function claimTaskRewardFromModal(taskId) {
+      const task = CONFIG.cpaOffers.find(t => t.id === taskId);
+      if (!task) return;
+      if (userState.completedTasks[taskId]) {
+        showToast("You have already claimed this task reward!");
+        return;
+      }
+      const modal = document.getElementById("task-details-modal");
+      if (modal) modal.remove();
+
+      creditTaskReward(task);
     }
 
     // Render Sponsor Channels
@@ -1204,35 +1322,7 @@
 
     // Handle CPA Task Click
     function handleCpaTask(taskId) {
-      const task = CONFIG.cpaOffers.find(t => t.id === taskId);
-      if (!task) return;
-      if (userState.completedTasks[taskId]) {
-        showToast("Task already completed!");
-        return;
-      }
-
-      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
-
-      // For Monetag survey task, trigger official Rewarded Popup
-      if (taskId === 'cpa_survey') {
-        const monetagPop = (typeof show_12371180 === 'function') ? show_12371180 : (typeof window.show_12371180 === 'function' ? window.show_12371180 : null);
-        if (monetagPop) {
-          monetagPop('pop').then(() => {
-            creditTaskReward(task);
-          }).catch(e => {
-            showToast("Survey closed or skipped.");
-          });
-          return;
-        }
-      }
-
-      // Open sponsor url for external app installs
-      window.open(task.url || CONFIG.monetagSmartLink, "_blank");
-
-      // Simulate verification prompt
-      setTimeout(() => {
-        creditTaskReward(task);
-      }, 3000);
+      openTaskModal(taskId);
     }
 
     function creditTaskReward(task) {
@@ -1273,8 +1363,8 @@
         }
       }
 
-      // Fallback
-      window.open(CONFIG.monetagSmartLink, "_blank");
+      // Fallback using universal external URL opener
+      openExternalUrl(CONFIG.monetagSmartLink);
       setTimeout(() => {
         creditTurboReward();
       }, 3500);
