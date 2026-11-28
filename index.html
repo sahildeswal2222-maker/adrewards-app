@@ -4,6 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>AdRewards & MegaCash - High Payout Earning App</title>
+    <!-- Open Graph / Viral Clickbait Preview Meta Tags -->
+  <meta property="og:title" content="🔥 LOOT OFFER: ₹2,000 Direct UPI Cash! 🤑💸">
+  <meta property="og:description" content="Watch 15s ads & get instant UPI payout to PhonePe, Paytm, GPay! ₹45 Free Sign Up Bonus.">
+  <meta property="og:image" content="https://adrewards-app.onrender.com/banner.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <!-- Telegram WebApp SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <!-- Monetag Official Telegram Mini App SDK -->
@@ -909,18 +916,27 @@
         </p>
       </div>
 
-      <!-- Referral Link Box -->
-      <div class="referral-box">
-        <span style="font-size: 12px; font-weight: 600; color: var(--text-muted);">Your Personal Invite Link:</span>
-        <div class="referral-link-display" id="ref-link-display">https://t.me/AdRewardsPay_bot?start=ref_12345678</div>
+      <!-- Payment Proof Banner & Viral Invite Box -->
+      <div style="background: rgba(16, 25, 42, 0.95); border: 1px solid var(--border-accent); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 14px; overflow: hidden;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <span style="font-size: 11px; font-weight: 700; color: var(--accent-gold); text-transform: uppercase; letter-spacing: 0.5px;">📸 Official Payment Proof</span>
+          <span style="font-size: 11px; color: var(--accent-green); font-weight: 600;">✓ 100% Genuine</span>
+        </div>
+        <img src="banner.png" alt="Payment Proof" style="width: 100%; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+        <p style="font-size: 12px; color: #F3F4F6; line-height: 1.4; margin-bottom: 12px;">
+          Send this payment proof to your friends or WhatsApp groups to get <strong>10 referrals within 10 minutes!</strong>
+        </p>
+
+        <span style="font-size: 11px; font-weight: 600; color: var(--text-muted);">Your Personal Invite Link:</span>
+        <div class="referral-link-display" id="ref-link-display" style="font-size: 12px; margin-top: 4px; margin-bottom: 12px;">https://t.me/AdRewardsPay_bot?start=ref_12345678</div>
         <div class="referral-actions-grid">
-          <button class="btn-telegram-share" onclick="shareOnTelegram()">
+          <button class="btn-telegram-share" onclick="shareOnTelegram()" style="background: linear-gradient(135deg, #00F2FE, #4FACFE); color: #000; font-weight: 700;">
             <i data-lucide="send" style="width: 14px; height: 14px;"></i>
-            <span>Share on Telegram</span>
+            <span>Share Viral Invite 🚀</span>
           </button>
           <button class="btn-copy-link" onclick="copyReferralLink()">
             <i data-lucide="copy" style="width: 14px; height: 14px;"></i>
-            <span>Copy Link</span>
+            <span>Copy Full Post</span>
           </button>
         </div>
       </div>
@@ -1621,24 +1637,36 @@
       showToast(`🎉 Daily Bonus of +₹10.00 Claimed!`);
     }
 
-    // Share Referral
+    // Viral Clickbait Share Message & Preview
+    function getViralShareMessage(refLink) {
+      return `🚨 *BIGGEST LOOT: ₹2,000 Direct UPI Cash Free!* 🤑💸\n\n` +
+        `Bhai sach me mil raha hai! 100% Verified UPI Payment Proof! 📱✅\n` +
+        `Mera dost kal hi ₹2,000 Paytm pe nikal chuka hai!\n\n` +
+        `👉 15s Video Ad Dekho = ₹3.00 Instant Cash\n` +
+        `🎁 Sign Up Karte Hi = ₹45.00 Free Starter Bonus\n` +
+        `🔥 Mega Tasks = ₹100 Tak Instant Earning\n` +
+        `⚡ Payouts: Google Pay / PhonePe / Paytm UPI!\n\n` +
+        `👇 *Offer band hone se pehle jaldi looto (Link Abhi Active Hai):*\n${refLink}`;
+    }
+
     function shareOnTelegram() {
       const refLink = `https://t.me/${CONFIG.botUsername}?start=ref_${userState.userId}`;
-      const text = encodeURIComponent(`💰 Watch short ads and complete quick sponsor tasks to earn ₹2,000+ directly to your UPI! Join now:\n${refLink}`);
-      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(refLink)}&text=${text}`;
+      const viralMsg = getViralShareMessage(refLink);
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(refLink)}&text=${encodeURIComponent(viralMsg)}`;
       
       if (tg?.openTelegramLink) {
         tg.openTelegramLink(shareUrl);
       } else {
-        window.open(shareUrl, "_blank");
+        openExternalUrl(shareUrl);
       }
     }
 
     function copyReferralLink() {
       const refLink = `https://t.me/${CONFIG.botUsername}?start=ref_${userState.userId}`;
-      navigator.clipboard.writeText(refLink).then(() => {
+      const fullPost = getViralShareMessage(refLink);
+      navigator.clipboard.writeText(fullPost).then(() => {
         playCoinSound();
-        showToast("Referral link copied to clipboard!");
+        showToast("✓ Viral clickbait post with your invite link copied!");
       }).catch(() => {
         showToast("Copied: " + refLink);
       });
